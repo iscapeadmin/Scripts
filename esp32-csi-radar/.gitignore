@@ -1,0 +1,7 @@
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+host/__pycache__/
+host/.pytest_cache/
+*.csilog

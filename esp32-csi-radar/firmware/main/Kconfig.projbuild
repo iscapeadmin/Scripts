@@ -1,0 +1,81 @@
+menu "CSI Radar"
+
+    config RADAR_WIFI_SSID
+        string "Wi-Fi SSID"
+        default "myssid"
+        help
+            2.4 GHz network of the router the ESP32 will ping. CSI is taken
+            from the router's replies.
+
+    config RADAR_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default "mypassword"
+
+    config RADAR_PING_HZ
+        int "Router ping rate (Hz)"
+        range 10 200
+        default 50
+        help
+            Each ICMP echo reply from the router yields one CSI frame.
+            50 Hz is plenty for motion and breathing (0.15-0.5 Hz).
+
+    config RADAR_SERIAL_RAW_CSI
+        bool "Stream raw CSI frames over USB serial"
+        default y
+        help
+            Emits one "CSI," line per frame for the Python DSP HUD.
+            Turn off to run standalone with only the OLED/LED/buzzer.
+
+    config RADAR_CALIB_SECONDS
+        int "Calibration window (seconds)"
+        range 3 60
+        default 10
+        help
+            Leave the room still while calibrating. Runs at boot and when
+            the calibrate button is short-pressed.
+
+    config RADAR_SENSITIVITY_X10
+        int "Detection threshold, in baseline standard deviations x10"
+        range 10 200
+        default 40
+        help
+            threshold = baseline_mean + (value/10) * baseline_std.
+            Lower = more sensitive, more false alarms.
+
+    config RADAR_HOLD_MS
+        int "Keep alert on for this long after motion stops (ms)"
+        default 3000
+
+    menu "Pins"
+        config RADAR_LED_GPIO
+            int "Alert LED GPIO"
+            default 2
+        config RADAR_BUZZER_GPIO
+            int "Active buzzer GPIO"
+            default 25
+        config RADAR_BUTTON_GPIO
+            int "Calibrate button GPIO (to GND, internal pull-up)"
+            default 27
+            help
+                The poster shows GPIO 25 for both buzzer and button, which
+                cannot work. 27 is used instead. Set to 0 to use the DevKit's
+                on-board BOOT button with no extra wiring.
+        config RADAR_OLED_SDA_GPIO
+            int "OLED SDA GPIO"
+            default 21
+        config RADAR_OLED_SCL_GPIO
+            int "OLED SCL GPIO"
+            default 22
+    endmenu
+
+    config RADAR_OLED_SH1106
+        bool "OLED controller is SH1106 (most 1.3\" modules) instead of SSD1306"
+        default n
+
+    config RADAR_BUZZER_ENABLE
+        bool "Beep when motion starts"
+        default y
+        help
+            A long press (2 s) on the button also toggles mute at runtime.
+
+endmenu
